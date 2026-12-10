@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "811277491553",
+    "project_id": "fitapp-2ff1a",
+    "storage_bucket": "fitapp-2ff1a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:811277491553:android:5848d8fd4963ce01a4b920",
+        "android_client_info": {
+          "package_name": "com.example.fitapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWYUD8vHTQne0cwH49pj4UC9nuvSxm5oQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

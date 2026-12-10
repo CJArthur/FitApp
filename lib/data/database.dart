@@ -10,10 +10,20 @@ class AppDatabase {
   Future<Database>? _db;
 
   // Версия миграции бд
-  static const _currentVersion = 2;
+  static const _currentVersion = 3;
 
   // Геттер который возвращает бд. если null откроет, если нет то просто бд вернет
   Future<Database> get database => _db ??= _open();
+
+  Future<void> _createWorkoutSyncQueue(Database db) async {
+    await db.execute('''
+      CREATE TABLE workout_sync_queue (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        workout_id INTEGER NOT NULL,
+        payload TEXT
+      )
+    ''');
+  }
 
   Future<void> _createProfileTable(Database db) async {
     await db.execute('''
@@ -52,6 +62,7 @@ class AppDatabase {
           )
         ''');
         await _createProfileTable(db);
+        await _createWorkoutSyncQueue(db);
       },
 
       onUpgrade: (db, oldVersion, newVersion) async {
@@ -73,6 +84,10 @@ class AppDatabase {
               // Для уже установленного приложения добавляем только профиль.
               // Таблица тренировок и её записи остаются на месте.
               await _createProfileTable(db);
+              break;
+            case 3:
+              // Добавляем очередь к уже установленному приложению.
+              await _createWorkoutSyncQueue(db);
               break;
           }
         }

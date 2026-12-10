@@ -349,10 +349,6 @@ class _ProfileContentState extends State<_ProfileContent> {
                 trailing: Icon(CupertinoIcons.chevron_right, size: 14, color: CupertinoColors.systemGrey),
               ),
               CupertinoListTile(
-                title: Text('Привязать соцсеть', style: TextStyle(fontSize: 14)),
-                trailing: Icon(CupertinoIcons.chevron_right, size: 14, color: CupertinoColors.systemGrey),
-              ),
-              CupertinoListTile(
                 title: Text('Удалить аккаунт', style: TextStyle(fontSize: 14, color: CupertinoColors.systemRed)),
                 trailing: Icon(CupertinoIcons.chevron_right, size: 14, color: CupertinoColors.systemGrey),
               ),
