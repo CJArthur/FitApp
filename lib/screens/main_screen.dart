@@ -1,5 +1,6 @@
 import 'package:fitapp/screens/home_screen.dart';
 import 'package:fitapp/screens/settings_screen.dart';
+import 'package:fitapp/screens/workouts_screen.dart';
 import 'package:fitapp/theme/app_theme.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -15,7 +16,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> screens = [
     const HomeScreen(),
-    const Center(child: Text('Тренировки')),
+    const WorkoutsScreen(),
     const SettingsScreen(),
   ];
 
