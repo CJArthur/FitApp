@@ -2,6 +2,7 @@ import 'package:fitapp/controllers/profile_controller.dart';
 import 'package:fitapp/data/models/user_profile.dart';
 import 'package:fitapp/theme/app_theme.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -204,6 +205,34 @@ class _ProfileContentState extends State<_ProfileContent> {
     }
   }
 
+  Future<void> _choosePhoto(ProfileController controller) async {
+    final source = await showCupertinoModalPopup<ImageSource>(
+      context: context,
+      builder: (sheetContext) => CupertinoActionSheet(
+        title: const Text('Фото профиля'),
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(sheetContext, ImageSource.gallery),
+            child: Text(
+              controller.canTakePhoto ? 'Выбрать из галереи' : 'Выбрать файл',
+            ),
+          ),
+          if (controller.canTakePhoto)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(sheetContext, ImageSource.camera),
+              child: const Text('Сфотографироваться'),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(sheetContext),
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+
+    if (source != null && mounted) await controller.pickPhoto(source);
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ProfileController>();
@@ -215,7 +244,10 @@ class _ProfileContentState extends State<_ProfileContent> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
         children: [
-          const _AvatarPlaceholder(),
+          _ProfilePhoto(
+            controller: controller,
+            onPressed: () => _choosePhoto(controller),
+          ),
           const SizedBox(height: 16),
           Text(
             profile.displayName,
@@ -436,22 +468,63 @@ String _formatNumber(double? value) {
   return value.toString();
 }
 
-class _AvatarPlaceholder extends StatelessWidget {
-  const _AvatarPlaceholder();
+class _ProfilePhoto extends StatelessWidget {
+  const _ProfilePhoto({required this.controller, required this.onPressed});
+
+  final ProfileController controller;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 84,
-        height: 84,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.accentCard.resolveFrom(context),
-          border: Border.all(color: AppColors.accent.resolveFrom(context), width: 2),
+    final photo = controller.photo;
+    final error = controller.photoError;
+    const placeholder = Icon(
+      CupertinoIcons.person_fill,
+      size: 42,
+      color: CupertinoColors.systemGrey,
+    );
+
+    return Column(
+      children: [
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: controller.isPickingPhoto ? null : onPressed,
+          child: Column(
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.accentCard.resolveFrom(context),
+                  border: Border.all(
+                    color: AppColors.accent.resolveFrom(context),
+                    width: 2,
+                  ),
+                ),
+                child: ClipOval(
+                  child: photo == null
+                      ? placeholder
+                      : Image.memory(photo, fit: BoxFit.cover),
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (controller.isPickingPhoto)
+                const CupertinoActivityIndicator()
+              else
+                Text(photo == null ? 'Добавить фото' : 'Изменить фото'),
+            ],
+          ),
         ),
-        child: const Icon(CupertinoIcons.person_fill, size: 42, color: CupertinoColors.systemGrey),
-      ),
+        if (error != null)
+          Text(
+            error,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: CupertinoColors.systemRed.resolveFrom(context),
+            ),
+          ),
+      ],
     );
   }
 }

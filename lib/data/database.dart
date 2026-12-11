@@ -10,7 +10,7 @@ class AppDatabase {
   Future<Database>? _db;
 
   // Версия миграции бд
-  static const _currentVersion = 2;
+  static const _currentVersion = 3;
 
   // Геттер который возвращает бд. если null откроет, если нет то просто бд вернет
   Future<Database> get database => _db ??= _open();
@@ -28,6 +28,15 @@ class AppDatabase {
         height REAL,
         weight REAL,
         target_weight REAL
+      )
+    ''');
+  }
+
+  Future<void> _createProfilePhotoTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE profile_photo (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        photo BLOB NOT NULL
       )
     ''');
   }
@@ -52,6 +61,7 @@ class AppDatabase {
           )
         ''');
         await _createProfileTable(db);
+        await _createProfilePhotoTable(db);
       },
 
       onUpgrade: (db, oldVersion, newVersion) async {
@@ -73,6 +83,9 @@ class AppDatabase {
               // Для уже установленного приложения добавляем только профиль.
               // Таблица тренировок и её записи остаются на месте.
               await _createProfileTable(db);
+              break;
+            case 3:
+              await _createProfilePhotoTable(db);
               break;
           }
         }
