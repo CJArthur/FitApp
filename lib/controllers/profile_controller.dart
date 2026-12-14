@@ -28,7 +28,7 @@ class ProfileController extends ChangeNotifier {
   String? _loadError;
   String? get loadError => _loadError;
 
-  // Настройки интерфейса пока действуют в пределах запуска приложения.
+  // Настройки интерфейса пока действуют в пределах запуска приложения
   bool _isDarkMode = true;
   bool get isDarkMode => _isDarkMode;
 
@@ -83,8 +83,8 @@ class ProfileController extends ChangeNotifier {
     try {
       final result = await _picker.retrieveLostData();
       if (result.exception != null) throw result.exception!;
-      final files = result.files;
-      if (files != null && files.isNotEmpty) await _savePhoto(files.first);
+      final file = result.files?.firstOrNull;
+      if (file != null) await _savePhoto(file);
     } catch (_) {
       _photoError = 'Не удалось восстановить фото. Выберите его ещё раз.';
     }
@@ -114,22 +114,20 @@ class ProfileController extends ChangeNotifier {
             : const ui.TargetImageSize(height: maxSide);
       },
     );
-    final ui.Image image;
     try {
-      image = (await codec.getNextFrame()).image;
+      final image = (await codec.getNextFrame()).image;
+      try {
+        // Храним небольшой PNG в SQLite, чтобы фото пережило очистку кэша.
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (png == null) throw StateError('Не удалось создать PNG');
+        final bytes = Uint8List.sublistView(png);
+        await _dao.savePhoto(bytes);
+        _photo = bytes;
+      } finally {
+        image.dispose();
+      }
     } finally {
       codec.dispose();
-    }
-
-    try {
-      // Храним небольшой PNG в SQLite, чтобы фото пережило очистку кэша.
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (png == null) throw StateError('Не удалось создать PNG');
-      final bytes = Uint8List.sublistView(png);
-      await _dao.savePhoto(bytes);
-      _photo = bytes;
-    } finally {
-      image.dispose();
     }
   }
 

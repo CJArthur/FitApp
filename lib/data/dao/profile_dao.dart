@@ -9,7 +9,7 @@ class ProfileDao {
 
   Future<Uint8List?> getPhoto() async {
     final db = await _db.database;
-    final rows = await db.query('profile_photo', columns: ['photo'], limit: 1);
+    final rows = await db.query('profile_photo', columns: ['photo']);
     return rows.isEmpty ? null : rows.first['photo'] as Uint8List;
   }
 

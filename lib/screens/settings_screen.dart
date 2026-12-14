@@ -205,34 +205,6 @@ class _ProfileContentState extends State<_ProfileContent> {
     }
   }
 
-  Future<void> _choosePhoto(ProfileController controller) async {
-    final source = await showCupertinoModalPopup<ImageSource>(
-      context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Фото профиля'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(sheetContext, ImageSource.gallery),
-            child: Text(
-              controller.canTakePhoto ? 'Выбрать из галереи' : 'Выбрать файл',
-            ),
-          ),
-          if (controller.canTakePhoto)
-            CupertinoActionSheetAction(
-              onPressed: () => Navigator.pop(sheetContext, ImageSource.camera),
-              child: const Text('Сфотографироваться'),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Отмена'),
-        ),
-      ),
-    );
-
-    if (source != null && mounted) await controller.pickPhoto(source);
-  }
-
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ProfileController>();
@@ -244,10 +216,7 @@ class _ProfileContentState extends State<_ProfileContent> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
         children: [
-          _ProfilePhoto(
-            controller: controller,
-            onPressed: () => _choosePhoto(controller),
-          ),
+          _ProfilePhoto(controller: controller),
           const SizedBox(height: 16),
           Text(
             profile.displayName,
@@ -469,26 +438,49 @@ String _formatNumber(double? value) {
 }
 
 class _ProfilePhoto extends StatelessWidget {
-  const _ProfilePhoto({required this.controller, required this.onPressed});
+  const _ProfilePhoto({required this.controller});
 
   final ProfileController controller;
-  final VoidCallback onPressed;
+
+  Future<void> _choosePhoto(BuildContext context) async {
+    final source = await showCupertinoModalPopup<ImageSource>(
+      context: context,
+      builder: (sheetContext) => CupertinoActionSheet(
+        title: const Text('Фото профиля'),
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(sheetContext, ImageSource.gallery),
+            child: Text(
+              controller.canTakePhoto ? 'Выбрать из галереи' : 'Выбрать файл',
+            ),
+          ),
+          if (controller.canTakePhoto)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(sheetContext, ImageSource.camera),
+              child: const Text('Сфотографироваться'),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(sheetContext),
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+
+    if (source != null && context.mounted) await controller.pickPhoto(source);
+  }
 
   @override
   Widget build(BuildContext context) {
     final photo = controller.photo;
     final error = controller.photoError;
-    const placeholder = Icon(
-      CupertinoIcons.person_fill,
-      size: 42,
-      color: CupertinoColors.systemGrey,
-    );
-
     return Column(
       children: [
         CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: controller.isPickingPhoto ? null : onPressed,
+          onPressed: controller.isPickingPhoto
+              ? null
+              : () => _choosePhoto(context),
           child: Column(
             children: [
               Container(
@@ -504,7 +496,11 @@ class _ProfilePhoto extends StatelessWidget {
                 ),
                 child: ClipOval(
                   child: photo == null
-                      ? placeholder
+                      ? const Icon(
+                          CupertinoIcons.person_fill,
+                          size: 42,
+                          color: CupertinoColors.systemGrey,
+                        )
                       : Image.memory(photo, fit: BoxFit.cover),
                 ),
               ),
