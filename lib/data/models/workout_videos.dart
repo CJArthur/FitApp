@@ -10,7 +10,7 @@ class WorkoutVideo {
   final String embedUrl;
 }
 
-// Сюда вставляем src из кода вставки ролика (адрес с /embed/).
+// Сюда вставляем сами ссылки
 const workoutVideos = [
   WorkoutVideo(
     title: 'Утренняя зарядка',
@@ -31,5 +31,10 @@ const workoutVideos = [
     title: 'Пилатес для начинающих',
     duration: '15 мин',
     embedUrl: 'https://rutube.ru/play/embed/bb3e67b3ee2b55ddc76bb987d9faa6a6/',
+  ),
+  WorkoutVideo(
+    title: 'Большая тренировкка на всё тело',
+    duration: '30 мин',
+    embedUrl: 'https://vk.ru/video_ext.php?oid=-203029839&id=456240942&hash=4560489e666754be&hd=1',
   ),
 ];

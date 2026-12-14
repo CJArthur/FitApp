@@ -1,4 +1,4 @@
-import 'package:fitapp/data/workout_videos.dart';
+import 'package:fitapp/data/models/workout_videos.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -19,7 +19,7 @@ class _WorkoutVideoScreenState extends State<WorkoutVideoScreen> {
 
   void _retry() {
     setState(() {
-      // Новый ключ пересоздаёт WebView и загружает ролик заново.
+      // увеличиваем ключ чтобы InAppWebView пересоздался и заново загрузил ссылку
       _attempt++;
       _isLoading = true;
       _hasError = false;
@@ -35,8 +35,6 @@ class _WorkoutVideoScreenState extends State<WorkoutVideoScreen> {
             defaultTargetPlatform == TargetPlatform.iOS ||
             defaultTargetPlatform == TargetPlatform.macOS);
     final url = WebUri(widget.video.embedUrl);
-    final isYouTube =
-        url.host == 'www.youtube.com' || url.host == 'www.youtube-nocookie.com';
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(middle: Text(widget.video.title)),
@@ -53,13 +51,7 @@ class _WorkoutVideoScreenState extends State<WorkoutVideoScreen> {
                       aspectRatio: 16 / 9,
                       child: InAppWebView(
                         key: ValueKey(_attempt),
-                        initialUrlRequest: URLRequest(
-                          url: url,
-                          // YouTube ожидает, что встроенный плеер укажет ID приложения.
-                          headers: isYouTube
-                              ? {'Referer': 'https://com.example.fitapp/'}
-                              : null,
-                        ),
+                        initialUrlRequest: URLRequest(url: url),
                         initialSettings: InAppWebViewSettings(
                           allowsInlineMediaPlayback: true,
                           mediaPlaybackRequiresUserGesture: true,

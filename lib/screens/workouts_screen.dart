@@ -1,4 +1,4 @@
-import 'package:fitapp/data/workout_videos.dart';
+import 'package:fitapp/data/models/workout_videos.dart';
 import 'package:fitapp/screens/workout_video_screen.dart';
 import 'package:fitapp/theme/app_theme.dart';
 import 'package:flutter/cupertino.dart';
