@@ -170,14 +170,31 @@ class _CustomWorkoutFormState extends State<_CustomWorkoutForm> {
   Future<void> _save() async {
     final title = _titleController.text.trim();
     final duration = int.tryParse(_durationController.text.trim());
-
-    if (title.isEmpty || duration == null || duration <= 0) {
-      // Простая валидация: без красивых ошибок под полями, просто не даём сохранить
+    if (title.isEmpty) {
+      // Простая валидация
       showCupertinoDialog(
         context: context,
         builder: (dialogContext) => CupertinoAlertDialog(
-          title: const Text('Проверь поля'),
-          content: const Text('Название и продолжительность (число > 0) обязательны.'),
+          title: const Text('Проверьте название'),
+          content: const Text('Название тренировки обязательно!'),
+          actions: [
+            CupertinoDialogAction(
+              child: const Text('Ок'),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    if (duration == null || duration <= 0) {
+      // Простая валидация
+      showCupertinoDialog(
+        context: context,
+        builder: (dialogContext) => CupertinoAlertDialog(
+          title: const Text('Проверьте время'),
+          content: const Text('Продолжительность обязательна!'),
           actions: [
             CupertinoDialogAction(
               child: const Text('Ок'),

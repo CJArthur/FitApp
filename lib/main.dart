@@ -22,7 +22,7 @@ void main() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
-  print(await getDatabasesPath());
+  debugPrint(await getDatabasesPath());
   runApp(const WorkoutApp());
 }
 

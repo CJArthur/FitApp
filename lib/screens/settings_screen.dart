@@ -34,19 +34,19 @@ class SettingsScreen extends StatelessWidget {
     }
 
     return CupertinoPageScaffold(
-      // Все четыре блока остаются в дереве при прокрутке.
-      // Поэтому введённый текст формы не теряется при переходе вниз страницы.
+      // Все четыре блока остаются в дереве при прокрутке
+      // Поэтому введённый текст формы не теряется при переходе вниз страницы
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Шапка обновится после сохранения и notifyListeners в контроллере.
+            // Шапка обновится после сохранения и notifyListeners в контроллере
             ProfileHeader(
               profile: controller.profile,
               avatar: _ProfilePhoto(controller: controller),
             ),
-            // Форма создаётся после загрузки: поля сразу содержат данные из БД.
+            // Форма создаётся после загрузки: поля сразу содержат данные из БД
             ProfileForm(initialProfile: controller.profile),
             const AppSettingsSection(),
             const AccountSection(),
