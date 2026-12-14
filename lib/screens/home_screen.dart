@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:fitapp/widgets/workouts_list.dart';
 
+import 'package:fitapp/controllers/profile_controller.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -15,8 +17,13 @@ class HomeScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final controller = context.watch<WorkoutsController>();
 
+    // Подтягиваем фио юзера из аккаунта
+    final displayName = context.select<ProfileController, String>(
+      (controller) => controller.profile.displayName,
+    );
+
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('John Doe')),
+      navigationBar: CupertinoNavigationBar(middle: Text(displayName)),
       child: SafeArea(
         child: Column(
           children: [
@@ -141,14 +148,16 @@ class _DateStrip extends StatelessWidget {
       },
 
       daysOfWeekHeight: 24,
-      
+
       calendarStyle: CalendarStyle(
         selectedDecoration: BoxDecoration(
           color: AppColors.accent.resolveFrom(context),
           shape: BoxShape.circle,
         ),
-        
-        selectedTextStyle: TextStyle(color: AppColors.accentText.resolveFrom(context)),
+
+        selectedTextStyle: TextStyle(
+          color: AppColors.accentText.resolveFrom(context),
+        ),
         todayDecoration: BoxDecoration(
           color: CupertinoColors.systemGrey4,
           shape: BoxShape.circle,
