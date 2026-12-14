@@ -1,24 +1,23 @@
-import 'package:fitapp/l10n/app_localizations.dart';
 import 'package:fitapp/data/models/user_profile.dart';
 import 'package:fitapp/theme/app_theme.dart';
 import 'package:flutter/cupertino.dart';
 
 // Получает сохранённую модель от экрана и показывает её значения.
 class ProfileHeader extends StatelessWidget {
-  const ProfileHeader({super.key, required this.profile});
+  const ProfileHeader({super.key, required this.profile, required this.avatar});
 
   final UserProfile profile;
+  final Widget avatar;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _AvatarPlaceholder(),
+        avatar,
         const SizedBox(height: 16),
         Text(
-          profile.displayName.isEmpty ? l10n.nameNotSpecified : profile.displayName,
+          profile.displayName,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
         ),
@@ -26,11 +25,29 @@ class ProfileHeader extends StatelessWidget {
         // Читаем сохранённую модель, а не текст полей формы.
         Row(
           children: [
-            Expanded(child: _MetricCard(label: l10n.height, value: profile.height, unit: l10n.cm)),
+            Expanded(
+              child: _MetricCard(
+                label: 'Рост',
+                value: profile.height,
+                unit: 'см',
+              ),
+            ),
             const SizedBox(width: 10),
-            Expanded(child: _MetricCard(label: l10n.weight, value: profile.weight, unit: l10n.kg)),
+            Expanded(
+              child: _MetricCard(
+                label: 'Вес',
+                value: profile.weight,
+                unit: 'кг',
+              ),
+            ),
             const SizedBox(width: 10),
-            Expanded(child: _MetricCard(label: l10n.goal, value: profile.targetWeight, unit: l10n.kg)),
+            Expanded(
+              child: _MetricCard(
+                label: 'Цель',
+                value: profile.targetWeight,
+                unit: 'кг',
+              ),
+            ),
           ],
         ),
       ],
@@ -47,28 +64,12 @@ String _formatNumber(double? value) {
   return value.toString();
 }
 
-class _AvatarPlaceholder extends StatelessWidget {
-  const _AvatarPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 84,
-        height: 84,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.accentCard.resolveFrom(context),
-          border: Border.all(color: AppColors.accent.resolveFrom(context), width: 2),
-        ),
-        child: const Icon(CupertinoIcons.person_fill, size: 42, color: CupertinoColors.systemGrey),
-      ),
-    );
-  }
-}
-
 class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.label, required this.value, required this.unit});
+  const _MetricCard({
+    required this.label,
+    required this.value,
+    required this.unit,
+  });
 
   final String label;
   final double? value;
@@ -88,14 +89,27 @@ class _MetricCard extends StatelessWidget {
             TextSpan(
               text: value == null ? '—' : _formatNumber(value),
               style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
-              children: [TextSpan(text: ' $unit', style: const TextStyle(
-                fontSize: 11, fontWeight: FontWeight.normal, color: CupertinoColors.systemGrey,
-              ))],
+              children: [
+                TextSpan(
+                  text: ' $unit',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.normal,
+                    color: CupertinoColors.systemGrey,
+                  ),
+                ),
+              ],
             ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 12, color: CupertinoColors.systemGrey)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: CupertinoColors.systemGrey,
+            ),
+          ),
         ],
       ),
     );

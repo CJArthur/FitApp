@@ -1,4 +1,3 @@
-import 'package:fitapp/l10n/app_localizations.dart';
 import 'package:fitapp/controllers/workouts_controller.dart';
 import 'package:fitapp/theme/app_theme.dart';
 import 'package:fitapp/widgets/add_workout_sheet.dart';
@@ -14,7 +13,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final controller = context.watch<WorkoutsController>();
 
     // Подтягиваем фио юзера из аккаунта
@@ -33,7 +31,7 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.welcome,
+                    'Добро пожаловать!',
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
@@ -68,7 +66,6 @@ class _StreakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.accent.resolveFrom(context),
@@ -90,7 +87,7 @@ class _StreakCard extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      l10n.weeklyStreak,
+                      'Недельная серия',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
@@ -98,7 +95,7 @@ class _StreakCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n.streakDays(days),
+                      '$days дней подряд',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -116,7 +113,7 @@ class _StreakCard extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(l10n.workoutCountLabel, style: TextStyle(fontSize: 10)),
+                  Text('Тренировок', style: TextStyle(fontSize: 10)),
                 ],
               ),
             ],
@@ -135,7 +132,7 @@ class _DateStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TableCalendar(
-      locale: Localizations.localeOf(context).toString(),
+      locale: 'ru_RU',
       firstDay: DateTime.now().subtract(const Duration(days: 365)),
       lastDay: DateTime.now().add(const Duration(days: 365)),
       focusedDay: controller.selectedDate,

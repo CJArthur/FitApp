@@ -10,7 +10,7 @@ class AppDatabase {
   Future<Database>? _db;
 
   // Версия миграции бд
-  static const _currentVersion = 3;
+  static const _currentVersion = 4;
 
   // Геттер который возвращает бд. если null откроет, если нет то просто бд вернет
   Future<Database> get database => _db ??= _open();
@@ -34,7 +34,7 @@ class AppDatabase {
 
   Future<void> _createProfilePhotoTable(Database db) async {
     await db.execute('''
-      CREATE TABLE profile_photo (
+      CREATE TABLE IF NOT EXISTS profile_photo (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         photo BLOB NOT NULL
       )
@@ -84,7 +84,9 @@ class AppDatabase {
               // Таблица тренировок и её записи остаются на месте.
               await _createProfileTable(db);
               break;
-            case 3:
+            case 4:
+              // В разных ветках схема версии 3 различалась. Проверяем, что
+              // таблица фото есть, в том числе при обновлении с версии 3.
               await _createProfilePhotoTable(db);
               break;
           }

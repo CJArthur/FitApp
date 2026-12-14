@@ -1,67 +1,70 @@
 import 'package:fitapp/controllers/app_settings_controller.dart';
+import 'package:fitapp/controllers/profile_controller.dart';
+import 'package:fitapp/data/dao/profile_dao.dart';
 import 'package:fitapp/data/models/user_profile.dart';
-import 'package:fitapp/l10n/app_localizations.dart';
-import 'package:fitapp/widgets/settings/app_settings_section.dart';
-import 'package:fitapp/widgets/settings/profile_form.dart';
+import 'package:fitapp/screens/settings_screen.dart';
+import 'package:fitapp/theme/app_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-void main() {
-  testWidgets('RU / EN changes labels and keeps the text in the form', (tester) async {
-    final settings = AppSettingsController();
+class _LoadedProfileController extends ProfileController {
+  _LoadedProfileController() : super(ProfileDao());
 
-    // Проверяем настоящий переключатель и форму. База для этого не нужна.
+  @override
+  bool get isLoading => false;
+
+  @override
+  UserProfile get profile => const UserProfile(firstName: 'Анна');
+}
+
+void main() {
+  testWidgets('В аккаунте доступны фото, форма и смена темы', (tester) async {
+    final settings = AppSettingsController();
+    final profile = _LoadedProfileController();
+    addTearDown(settings.dispose);
+    addTearDown(profile.dispose);
+
     await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: settings,
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider<ProfileController>.value(value: profile),
+        ],
         child: Consumer<AppSettingsController>(
           builder: (context, controller, child) => CupertinoApp(
-            locale: Locale(controller.language),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const CupertinoPageScaffold(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    ProfileForm(initialProfile: UserProfile()),
-                    AppSettingsSection(),
-                  ],
-                ),
-              ),
-            ),
+            theme: controller.isDarkMode ? AppTheme.dark : AppTheme.light,
+            home: const SettingsScreen(),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
+    final addPhoto = find.text('Добавить фото');
+    await tester.tap(addPhoto);
+    await tester.pumpAndSettle();
+    expect(find.text('Фото профиля'), findsOneWidget);
+    await tester.tap(find.text('Отмена'));
+    await tester.pumpAndSettle();
     expect(find.text('ЛИЧНЫЕ ДАННЫЕ'), findsOneWidget);
+    expect(find.text('Язык интерфейса'), findsNothing);
+
     final nameField = find.byType(CupertinoTextField).first;
     await tester.enterText(nameField, 'Артём');
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('EN'));
-    await tester.tap(find.text('EN'));
+    final themeSwitch = find.byType(CupertinoSwitch);
+    await tester.ensureVisible(themeSwitch);
+    await tester.tap(themeSwitch);
     await tester.pumpAndSettle();
 
-    expect(settings.language, 'en');
-    expect(find.text('PERSONAL DETAILS'), findsOneWidget);
-    expect(find.text('Dark theme'), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
-    expect(find.text('Артём'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('RU'));
-    await tester.tap(find.text('RU'));
-    await tester.pumpAndSettle();
-
-    expect(settings.language, 'ru');
-    expect(find.text('ЛИЧНЫЕ ДАННЫЕ'), findsOneWidget);
-    expect(find.text('Сохранить'), findsOneWidget);
-    expect(find.text('Артём'), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox());
-    settings.dispose();
+    expect(settings.isDarkMode, isFalse);
+    expect(
+      tester.widget<CupertinoTextField>(nameField).controller!.text,
+      'Артём',
+    );
+    expect(tester.takeException(), isNull);
   });
 }

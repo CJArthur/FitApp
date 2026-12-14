@@ -28,25 +28,16 @@ class ProfileController extends ChangeNotifier {
   String? _loadError;
   String? get loadError => _loadError;
 
-  // Настройки интерфейса пока действуют в пределах запуска приложения
-  bool _isDarkMode = true;
-  bool get isDarkMode => _isDarkMode;
-
-  void setDarkMode(bool value) {
-    _isDarkMode = value;
-    notifyListeners();
-  }
-
   Future<void> load() async {
     _isLoading = true;
-    _hasLoadError = false;
+    _loadError = null;
     notifyListeners();
     try {
       _profile = await _dao.getProfile();
       _photo = await _dao.getPhoto();
       if (Platform.isAndroid) await _restorePhoto();
     } catch (_) {
-      _hasLoadError = true;
+      _loadError = 'Не удалось загрузить профиль';
     } finally {
       _isLoading = false;
       notifyListeners();

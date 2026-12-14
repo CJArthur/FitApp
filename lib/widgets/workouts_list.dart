@@ -1,4 +1,3 @@
-import 'package:fitapp/l10n/app_localizations.dart';
 import 'package:fitapp/controllers/workouts_controller.dart';
 import 'package:fitapp/data/models/workout.dart';
 import 'package:fitapp/theme/app_theme.dart';
@@ -36,21 +35,20 @@ class WorkoutsList extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 5),
-        Expanded(child: _buildBody(context, controller)),
+        Expanded(child: _buildBody(controller)),
       ],
     );
   }
 
-  Widget _buildBody(BuildContext context, WorkoutsController controller) {
-    final l10n = AppLocalizations.of(context);
+  Widget _buildBody(WorkoutsController controller) {
     if (controller.isLoading) {
-      return Center(child: CupertinoActivityIndicator());
+      return const Center(child: CupertinoActivityIndicator());
     }
 
     if (controller.workouts.isEmpty) {
-      return Center(
+      return const Center(
         child: Text(
-          l10n.emptyWorkouts,
+          'Тренировок пока нет, день отдыха',
           style: TextStyle(color: CupertinoColors.systemGrey),
         ),
       );
@@ -84,7 +82,6 @@ class _WorkoutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     // Выбираем цвет по id, чтобы не менялся при скролле и был разным
     final stripeColor = _accentColors[workout.id.hashCode.abs() % _accentColors.length];
 
@@ -142,7 +139,7 @@ class _WorkoutCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n.workoutDetails(workout.coach, workout.durationMinutes),
+                      '${workout.coach} · ${workout.durationMinutes} мин',
                       style: const TextStyle(fontSize: 13, color: CupertinoColors.systemGrey),
                     ),
                   ],
